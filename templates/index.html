@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warden — Fraud Alert Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-mark">W</span>
+      <div class="brand-text">
+        <div class="brand-name">Warden</div>
+        <div class="brand-sub">Hybrid fraud alert detection</div>
+      </div>
+    </div>
+
+    <section class="rail-step">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <h2>Train the model</h2>
+      </div>
+      <p class="step-copy">Choose a labeled transactions file (must include an <code>is_fraud</code> column). This fits the rule engine's thresholds and trains the classifier.</p>
+
+      <label class="file-drop" id="trainDrop">
+        <input type="file" id="trainFile" accept=".csv">
+        <span class="file-drop-label" id="trainFileLabel">Choose training CSV…</span>
+      </label>
+
+      <button class="btn btn-primary" id="trainBtn" disabled>Train model</button>
+      <div class="status-line" id="trainStatus"></div>
+    </section>
+
+    <section class="rail-step" id="metricsBlock" hidden>
+      <div class="step-head">
+        <h2>Model performance</h2>
+      </div>
+      <dl class="stat-list">
+        <div class="stat-row"><dt>Rows trained on</dt><dd id="mRows">—</dd></div>
+        <div class="stat-row"><dt>Fraud cases</dt><dd id="mFraud">—</dd></div>
+        <div class="stat-row"><dt>Precision (fraud)</dt><dd id="mPrecision">—</dd></div>
+        <div class="stat-row"><dt>Recall (fraud)</dt><dd id="mRecall">—</dd></div>
+        <div class="stat-row"><dt>F1 score</dt><dd id="mF1">—</dd></div>
+        <div class="stat-row"><dt>ROC-AUC</dt><dd id="mAuc">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="rail-step" id="detectStep" hidden>
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <h2>Check transactions</h2>
+      </div>
+      <p class="step-copy">Choose the file of transactions you want scanned for fraud. The trained model above will score every row.</p>
+
+      <label class="file-drop" id="testDrop">
+        <input type="file" id="testFile" accept=".csv">
+        <span class="file-drop-label" id="testFileLabel">Choose transactions CSV…</span>
+      </label>
+
+      <button class="btn btn-primary" id="detectBtn" disabled>Run detection</button>
+      <div class="status-line" id="detectStatus"></div>
+    </section>
+  </aside>
+
+  <main class="content">
+
+    <div class="empty-state" id="emptyState">
+      <h1>Nothing scored yet</h1>
+      <p>Train a model on the left, then run detection on a transactions file to see alerts here.</p>
+    </div>
+
+    <div class="results" id="results" hidden>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-num" id="hTotal">0</div>
+          <div class="hero-label">Transactions scored</div>
+        </div>
+        <div class="hero-stat hero-stat--alert">
+          <div class="hero-num" id="hAlerts">0</div>
+          <div class="hero-label">Alerts raised</div>
+        </div>
+        <div class="hero-stat">
+          <a class="btn btn-ghost" id="downloadLink" href="#">Download full results (CSV)</a>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-panel-head">
+          <h2>Flagged transactions</h2>
+          <span class="table-panel-note">Sorted by risk score, highest first</span>
+        </div>
+        <div class="table-scroll">
+          <table id="alertsTable">
+            <thead>
+              <tr>
+                <th>Transaction</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Risk score</th>
+                <th>Triggered rules</th>
+              </tr>
+            </thead>
+            <tbody id="alertsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
